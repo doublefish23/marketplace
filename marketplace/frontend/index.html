@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace - Buy & Sell</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        button.success {
+            background: #28a745;
+        }
+
+        button.success:hover {
+            background: #218838;
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        button.danger:hover {
+            background: #c82333;
+        }
+
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .ad-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .ad-card.sold {
+            border-left-color: #dc3545;
+            opacity: 0.7;
+        }
+
+        .ad-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .ad-price {
+            font-size: 24px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .ad-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .ad-meta {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-sold {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .offers-list {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .offer-item {
+            background: #fff;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .offer-amount {
+            font-size: 18px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .offer-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .offer-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .offer-actions button {
+            padding: 5px 15px;
+            font-size: 14px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏪 Marketplace</h1>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showSection('browse')">Browse Ads</button>
+                <button class="nav-tab" onclick="showSection('create')">Create Ad</button>
+                <button class="nav-tab" onclick="showSection('my-ads')">My Ads</button>
+            </div>
+        </header>
+
+        <!-- Browse Section -->
+        <div id="browse-section" class="section active">
+            <h2>Browse All Ads</h2>
+            <div id="ads-container" class="ads-grid"></div>
+        </div>
+
+        <!-- Create Ad Section -->
+        <div id="create-section" class="section">
+            <h2>Create New Ad</h2>
+            <div id="create-ad-alert"></div>
+            <form id="create-ad-form">
+                <div class="form-group">
+                    <label for="ad-title">Title *</label>
+                    <input type="text" id="ad-title" required placeholder="What are you selling?">
+                </div>
+                <div class="form-group">
+                    <label for="ad-description">Description *</label>
+                    <textarea id="ad-description" rows="4" required placeholder="Describe your item..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="ad-price">Price ($) *</label>
+                    <input type="number" id="ad-price" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="ad-seller">Your Name *</label>
+                    <input type="text" id="ad-seller" required placeholder="Your name or username">
+                </div>
+                <button type="submit">Create Ad</button>
+            </form>
+        </div>
+
+        <!-- My Ads Section -->
+        <div id="my-ads-section" class="section">
+            <h2>My Ads & Offers</h2>
+            <div class="form-group">
+                <label for="seller-filter">Enter your name to see your ads:</label>
+                <input type="text" id="seller-filter" placeholder="Your name" onkeyup="filterMyAds()">
+            </div>
+            <div id="my-ads-container" class="ads-grid"></div>
+        </div>
+    </div>
+
+    <!-- Offer Modal -->
+    <div id="offer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Make an Offer</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-alert"></div>
+            <form id="offer-form">
+                <input type="hidden" id="offer-ad-id">
+                <div class="form-group">
+                    <label for="offer-buyer">Your Name *</label>
+                    <input type="text" id="offer-buyer" required>
+                </div>
+                <div class="form-group">
+                    <label for="offer-amount">Your Offer ($) *</label>
+                    <input type="number" id="offer-amount" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="offer-message">Message (optional)</label>
+                    <textarea id="offer-message" rows="3" placeholder="Add a message with your offer..."></textarea>
+                </div>
+                <button type="submit">Submit Offer</button>
+            </form>
+            <div id="offers-container" class="offers-list"></div>
+        </div>
+    </div>
+
+    <!-- Counter Offer Modal -->
+    <div id="counter-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Respond to Offer</h2>
+                <button class="close-modal" onclick="closeCounterModal()">&times;</button>
+            </div>
+            <div id="counter-alert"></div>
+            <input type="hidden" id="counter-offer-id">
+            <div class="form-group">
+                <label>Action</label>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button onclick="respondToOffer('accept')" class="success">Accept</button>
+                    <button onclick="respondToOffer('reject')" class="danger">Reject</button>
+                    <button onclick="showCounterForm()" class="secondary">Counter Offer</button>
+                </div>
+            </div>
+            <div id="counter-form" class="hidden">
+                <div class="form-group">
+                    <label for="counter-amount">Counter Amount ($)</label>
+                    <input type="number" id="counter-amount" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="counter-message">Counter Message</label>
+                    <textarea id="counter-message" rows="3"></textarea>
+                </div>
+                <button onclick="respondToOffer('counter')">Send Counter Offer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(`${section}-section`).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (section === 'browse') loadAds();
+            if (section === 'my-ads') filterMyAds();
+        }
+
+        // Load all ads
+        async function loadAds() {
+            try {
+                const response = await fetch(`${API_URL}/ads`);
+                const ads = await response.json();
+                renderAds(ads, 'ads-container');
+            } catch (error) {
+                console.error('Error loading ads:', error);
+            }
+        }
+
+        // Render ads
+        function renderAds(ads, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            if (ads.length === 0) {
+                container.innerHTML = '<p>No ads found.</p>';
+                return;
+            }
+            
+            ads.forEach(ad => {
+                const card = document.createElement('div');
+                card.className = `ad-card ${ad.status === 'sold' ? 'sold' : ''}`;
+                card.innerHTML = `
+                    <div class="ad-meta">
+                        Posted by ${ad.seller} • ${new Date(ad.created_at).toLocaleDateString()}
+                        <span class="status-badge status-${ad.status}">${ad.status}</span>
+                    </div>
+                    <h3 class="ad-title">${escapeHtml(ad.title)}</h3>
+                    <div class="ad-price">$${ad.price.toFixed(2)}</div>
+                    <p class="ad-description">${escapeHtml(ad.description)}</p>
+                    ${ad.status === 'active' ? `<button onclick="openOfferModal(${ad.id}, '${escapeHtml(ad.title)}', ${ad.price})">Make Offer</button>` : ''}
+                    ${ad.status === 'active' ? `<button onclick="viewOffers(${ad.id})" class="secondary">View Offers</button>` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Create ad form
+        document.getElementById('create-ad-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const adData = {
+                title: document.getElementById('ad-title').value,
+                description: document.getElementById('ad-description').value,
+                price: parseFloat(document.getElementById('ad-price').value),
+                seller: document.getElementById('ad-seller').value
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/ads`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(adData)
+                });
+                
+                if (response.ok) {
+                    showAlert('create-ad-alert', 'Ad created successfully!', 'success');
+                    document.getElementById('create-ad-form').reset();
+                    setTimeout(() => showSection('browse'), 1500);
+                } else {
+                    const error = await response.json();
+                    showAlert('create-ad-alert', error.error || 'Failed to create ad', 'error');
+                }
+            } catch (error) {
+                showAlert('create-ad-alert', 'Error creating ad', 'error');
+            }
+        });
+
+        // Open offer modal
+        function openOfferModal(adId, adTitle, adPrice) {
+            document.getElementById('offer-ad-id').value = adId;
+            document.getElementById('modal-title').textContent = `Make an Offer: ${adTitle}`;
+            document.getElementById('offer-amount').placeholder = `Asking: $${adPrice}`;
+            document.getElementById('offer-modal').classList.add('active');
+            loadOffers(adId);
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('offer-modal').classList.remove('active');
+            document.getElementById('offer-form').reset();
+        }
+
+        // Submit offer
+        document.getElementById('offer-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const adId = document.getElementById('offer-ad-id').value;
+            const offerData = {
+                buyer: document.getElementById('offer-buyer').value,
+                amount: parseFloat(document.getElementById('offer-amount').value),
+                message: document.getElementById('offer-message').value
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/ads/${adId}/offers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(offerData)
+                });
+                
+                if (response.ok) {
+                    showAlert('modal-alert', 'Offer submitted successfully!', 'success');
+                    document.getElementById('offer-form').reset();
+                    loadOffers(adId);
+                } else {
+                    const error = await response.json();
+                    showAlert('modal-alert', error.error || 'Failed to submit offer', 'error');
+                }
+            } catch (error) {
+                showAlert('modal-alert', 'Error submitting offer', 'error');
+            }
+        });
+
+        // Load offers for an ad
+        async function loadOffers(adId) {
+            try {
+                const response = await fetch(`${API_URL}/ads/${adId}/offers`);
+                const offers = await response.json();
+                renderOffers(offers);
+            } catch (error) {
+                console.error('Error loading offers:', error);
+            }
+        }
+
+        // Render offers
+        function renderOffers(offers) {
+            const container = document.getElementById('offers-container');
+            container.innerHTML = '<h3>Current Offers</h3>';
+            
+            if (offers.length === 0) {
+                container.innerHTML += '<p>No offers yet.</p>';
+                return;
+            }
+            
+            offers.forEach(offer => {
+                const item = document.createElement('div');
+                item.className = 'offer-item';
+                item.innerHTML = `
+                    <div class="offer-amount">
+                        $${offer.amount.toFixed(2)}
+                        <span class="offer-status" style="background: ${getStatusColor(offer.status)}">${offer.status}</span>
+                    </div>
+                    <p>From: ${escapeHtml(offer.buyer)}</p>
+                    ${offer.message ? `<p>${escapeHtml(offer.message)}</p>` : ''}
+                    ${offer.counter_amount ? `<p><strong>Counter:</strong> $${offer.counter_amount.toFixed(2)}</p>` : ''}
+                    ${offer.counter_message ? `<p>${escapeHtml(offer.counter_message)}</p>` : ''}
+                    <div class="offer-actions">
+                        ${offer.status === 'pending' ? `<button onclick="openCounterModal(${offer.id})" class="secondary">Respond</button>` : ''}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'pending': '#ffc107',
+                'accepted': '#28a745',
+                'rejected': '#dc3545',
+                'countered': '#17a2b8'
+            };
+            return colors[status] || '#6c757d';
+        }
+
+        // View offers
+        function viewOffers(adId) {
+            openOfferModal(adId, 'View Offers', 0);
+        }
+
+        // Open counter modal
+        function openCounterModal(offerId) {
+            document.getElementById('counter-offer-id').value = offerId;
+            document.getElementById('counter-modal').classList.add('active');
+            document.getElementById('counter-form').classList.add('hidden');
+        }
+
+        // Close counter modal
+        function closeCounterModal() {
+            document.getElementById('counter-modal').classList.remove('active');
+        }
+
+        // Show counter form
+        function showCounterForm() {
+            document.getElementById('counter-form').classList.remove('hidden');
+        }
+
+        // Respond to offer
+        async function respondToOffer(action) {
+            const offerId = document.getElementById('counter-offer-id').value;
+            const responseData = { action };
+            
+            if (action === 'counter') {
+                responseData.counter_amount = parseFloat(document.getElementById('counter-amount').value);
+                responseData.counter_message = document.getElementById('counter-message').value;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/offers/${offerId}/respond`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(responseData)
+                });
+                
+                if (response.ok) {
+                    showAlert('counter-alert', `Offer ${action}ed successfully!`, 'success');
+                    setTimeout(() => {
+                        closeCounterModal();
+                        const adId = document.getElementById('offer-ad-id').value;
+                        loadOffers(adId);
+                    }, 1500);
+                } else {
+                    const error = await response.json();
+                    showAlert('counter-alert', error.error || 'Failed to respond', 'error');
+                }
+            } catch (error) {
+                showAlert('counter-alert', 'Error responding to offer', 'error');
+            }
+        }
+
+        // Filter my ads
+        async function filterMyAds() {
+            const sellerName = document.getElementById('seller-filter').value.toLowerCase();
+            
+            if (!sellerName) {
+                document.getElementById('my-ads-container').innerHTML = '<p>Enter your name to see your ads.</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/ads`);
+                const ads = await response.json();
+                const myAds = ads.filter(ad => ad.seller.toLowerCase().includes(sellerName));
+                renderAds(myAds, 'my-ads-container');
+            } catch (error) {
+                console.error('Error filtering ads:', error);
+            }
+        }
+
+        // Utility functions
+        function showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        loadAds();
+    </script>
+</body>
+</html>

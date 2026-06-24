@@ -1,0 +1,27 @@
+{
+  "ads": [
+    {
+      "id": 1,
+      "title": "Used Laptop",
+      "description": "Dell laptop in good condition",
+      "price": 250.0,
+      "seller": "John",
+      "created_at": "2026-06-24T12:05:55.231892",
+      "status": "active"
+    }
+  ],
+  "offers": [
+    {
+      "id": 1,
+      "ad_id": 1,
+      "buyer": "Alice",
+      "amount": 200.0,
+      "message": "Would you accept $200?",
+      "status": "countered",
+      "created_at": "2026-06-24T12:05:59.033331",
+      "counter_amount": 230.0,
+      "counter_message": "Lowest I can go is $230"
+    }
+  ],
+  "users": []
+}
